@@ -297,9 +297,11 @@ def is_main_menu_open(image: Image.Image, rect: list[int], minimum_panel_pixels:
 
 
 def is_death_panel_visible(image: Image.Image, cfg: dict) -> bool:
-    """Recognize the brown death modal together with its blue restart button."""
+    """Recognize the death modal only while the character HP bar is empty."""
     button = cfg.get("death_restart_button_region", [555, 547, 725, 591])
     panel = cfg.get("death_panel_region", [390, 65, 890, 605])
+    hp_region = cfg.get("regions", {}).get("hp_bar", [88, 41, 319, 58])
+    hp = measure_hp(image, hp_region)
     blue = sum(
         1 for r, g, b in crop_pixels(image, button)
         if b >= 55 and b >= r * 1.15 and b >= g * 1.05
@@ -309,7 +311,8 @@ def is_death_panel_visible(image: Image.Image, cfg: dict) -> bool:
         if r >= 35 and r >= g * 1.15 and g >= b * 1.05
     )
     return (
-        blue >= int(cfg.get("minimum_death_button_blue_pixels", 4000))
+        hp <= float(cfg.get("maximum_death_hp_ratio", 0.08))
+        and blue >= int(cfg.get("minimum_death_button_blue_pixels", 4000))
         and brown >= int(cfg.get("minimum_death_panel_brown_pixels", 100000))
     )
 

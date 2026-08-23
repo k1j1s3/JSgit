@@ -111,6 +111,7 @@
       "death_restart_button_region": [555, 547, 725, 591],
       "minimum_death_button_blue_pixels": 4000,
       "minimum_death_panel_brown_pixels": 100000,
+      "maximum_death_hp_ratio": 0.08,
       "death_restart_point": [727, 569],
       "death_restart_load_seconds": 5.0,
       "death_recovery_hp_ratio": 0.90,

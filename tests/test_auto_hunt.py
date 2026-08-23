@@ -280,6 +280,26 @@ class AutoHuntDetectionTest(unittest.TestCase):
         image = Image.new("RGB", (1280, 720), (45, 70, 35))
         self.assertFalse(BOT.is_death_panel_visible(image, {}))
 
+    def test_death_colors_do_not_override_a_live_hp_bar(self):
+        image = Image.new("RGB", (1280, 720), "black")
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((390, 65, 890, 605), fill=(70, 45, 30))
+        draw.rectangle((555, 547, 725, 591), fill=(35, 65, 110))
+        draw.rectangle((88, 41, 300, 58), fill=(210, 25, 20))
+        self.assertFalse(BOT.is_death_panel_visible(image, {}))
+
+    def test_recorded_live_combat_frames_are_not_death_panels(self):
+        evidence = MODULE_PATH.parents[1] / "data" / "bot-evidence"
+        names = (
+            "20260823-122834-156245-emulator-5556-death.png",
+            "20260823-123051-023334-emulator-5556-death.png",
+        )
+        for name in names:
+            with self.subTest(name=name):
+                image = Image.open(evidence / name).convert("RGB")
+                self.assertGreater(BOT.measure_hp(image, [88, 41, 319, 58]), 0.9)
+                self.assertFalse(BOT.is_death_panel_visible(image, {}))
+
     def test_recover_after_death_restarts_then_resumes_hunting(self):
         cfg = {
             "death_restart_point": [640, 570],

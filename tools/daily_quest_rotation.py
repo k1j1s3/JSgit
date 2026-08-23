@@ -48,7 +48,11 @@ def character(config: dict, name: str) -> dict:
 
 def tasks_for(config: dict, name: str) -> list[str]:
     item = character(config, name)
-    return list(config["task_policy"][item["role"]])
+    tasks = list(config["task_policy"][item["role"]])
+    index = [entry["name"] for entry in config["characters"]].index(name)
+    if index >= int(config.get("card_draws", {}).get("eligible_character_count", 3)):
+        tasks = [task for task in tasks if not task.startswith("daily_card_")]
+    return tasks
 
 def next_task(config: dict, state: RotationState, name: str | None = None) -> str | None:
     selected = name or state.active_character; done = set(state.completed.get(selected, []))
@@ -65,6 +69,36 @@ def next_character(config: dict, state: RotationState) -> str:
 def adb_tap(adb: str, device: str, point: list[int]) -> None:
     subprocess.run([adb, "-s", device, "shell", "input", "tap", str(point[0]), str(point[1])], check=True, capture_output=True, timeout=20)
 
+def adb_swipe(adb: str, device: str, gesture: list) -> None:
+    start, end, duration = gesture
+    subprocess.run([adb, "-s", device, "shell", "input", "swipe", str(start[0]), str(start[1]), str(end[0]), str(end[1]), str(duration)], check=True, capture_output=True, timeout=20)
+
+def _buy_card(adb: str, device: str, point: list[int], flow: dict) -> None:
+    adb_tap(adb, device, point); time.sleep(.7)
+    adb_tap(adb, device, flow["purchase_confirm_point"]); time.sleep(3)
+    adb_tap(adb, device, flow["reveal_all_point"]); time.sleep(2)
+    adb_tap(adb, device, flow["result_close_point"]); time.sleep(.8)
+
+def buy_daily_card_draws(config: dict, adb: str) -> None:
+    """Buy the three cheapest 50,000-Adena daily card draws."""
+    flow = config["card_draws"]; device = config["device"]
+    adb_tap(adb, device, flow["shop_point"]); time.sleep(1.5)
+    adb_tap(adb, device, flow["card_tab_point"]); time.sleep(.8)
+    adb_swipe(adb, device, flow["list_swipe_left"]); time.sleep(.7)
+    adb_swipe(adb, device, flow["list_swipe_right"]); time.sleep(.7)
+    _buy_card(adb, device, flow["normal_transform_point"], flow)
+    _buy_card(adb, device, flow["normal_doll_point"], flow)
+    adb_swipe(adb, device, flow["list_swipe_left"]); time.sleep(.8)
+    _buy_card(adb, device, flow["normal_relic_point"], flow)
+
+def craft_engraved_box(config: dict, adb: str) -> None:
+    """Craft exactly one upper-grade engraved equipment box."""
+    flow = config["craft_engraved_box"]; device = config["device"]
+    for key, delay in (("menu_point", .5), ("craft_point", 2), ("other_tab_point", 1),
+                       ("box_category_point", 1), ("item_point", 1), ("craft_button_point", 6),
+                       ("result_confirm_point", 1)):
+        adb_tap(adb, device, flow[key]); time.sleep(delay)
+
 def adb_screenshot(adb: str, device: str) -> Image.Image:
     result = subprocess.run([adb, "-s", device, "exec-out", "screencap", "-p"], check=True, capture_output=True, timeout=20)
     return Image.open(io.BytesIO(result.stdout)).convert("RGB")
@@ -76,13 +110,12 @@ def reward_ready(image: Image.Image, region: list[int], minimum_red_pixels: int 
     return red >= minimum_red_pixels
 
 def start_quest(config: dict, adb: str, task: str) -> None:
-    """Open the proper quest tab, use 바로 가기, confirm and ensure AUTO."""
+    """Open the proper quest tab and use 바로 가기 without toggling AUTO blindly."""
     quest = config["quest"]; device = config["device"]
     adb_tap(adb, device, quest["icon_point"]); time.sleep(.8)
     adb_tap(adb, device, quest["clan_tab_point"] if task.startswith("clan_") else quest["mission_tab_point"]); time.sleep(.5)
     adb_tap(adb, device, quest["go_points"][task]); time.sleep(.8)
     adb_tap(adb, device, quest["teleport_confirm_point"]); time.sleep(12)
-    adb_tap(adb, device, [998, 548])
 
 def donate_adena(config: dict, adb: str) -> None:
     """Perform the five verified 100,000-Adena general clan donations."""

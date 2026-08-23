@@ -10,9 +10,10 @@ ROTATION = importlib.util.module_from_spec(SPEC); sys.modules[SPEC.name] = ROTAT
 
 class DailyQuestRotationTest(unittest.TestCase):
     def setUp(self): self.config = json.loads((ROOT / "config" / "daily_quest_rotation.json").read_text(encoding="utf-8"))
-    def test_alt_skips_normal_clan_quest(self):
-        tasks = ROTATION.tasks_for(self.config, "광전1"); self.assertEqual("clan_adena_donation_5", tasks[0]); self.assertIn("clan_easy", tasks); self.assertIn("clan_hard", tasks); self.assertNotIn("clan_normal", tasks)
-    def test_main_runs_all_three_clan_quests(self): self.assertIn("clan_normal", ROTATION.tasks_for(self.config, "마검1"))
+    def test_first_three_characters_run_card_draws(self):
+        for name in ("마검1", "광전1", "암기2"): self.assertIn("daily_card_relic", ROTATION.tasks_for(self.config, name))
+    def test_fourth_character_skips_account_limited_card_draws(self):
+        tasks = ROTATION.tasks_for(self.config, "쫄법1"); self.assertIn("daily_claw", tasks); self.assertNotIn("daily_card_transform", tasks)
     def test_rotation_returns_to_main(self):
         state = ROTATION.new_state(self.config, date(2026, 8, 16)); state.active_character = "쫄법1"; state.completed["쫄법1"] = ROTATION.tasks_for(self.config, "쫄법1"); self.assertEqual("마검1", ROTATION.next_character(self.config, state))
     def test_rotation_refuses_to_leave_incomplete_character(self):
@@ -31,12 +32,18 @@ class DailyQuestRotationTest(unittest.TestCase):
     def test_reward_ready_requires_red_reward_button(self):
         image = Image.new("RGB", (200, 80), "black"); self.assertFalse(ROTATION.reward_ready(image, [0, 0, 200, 80]))
         ImageDraw.Draw(image).rectangle((0, 0, 100, 50), fill=(145, 40, 35)); self.assertTrue(ROTATION.reward_ready(image, [0, 0, 200, 80]))
-    def test_start_alt_clan_hard_never_taps_normal_row(self):
+    def test_start_alt_clan_hard_never_taps_normal_or_auto(self):
         with patch.object(ROTATION, "adb_tap") as tap, patch.object(ROTATION.time, "sleep"): ROTATION.start_quest(self.config, "adb", "clan_hard")
-        points = [call.args[2] for call in tap.call_args_list]; self.assertIn([1145, 355], points); self.assertNotIn([1145, 270], points); self.assertEqual([998, 548], points[-1])
-    def test_adena_donation_taps_general_button_five_times(self):
-        with patch.object(ROTATION, "adb_tap") as tap, patch.object(ROTATION.time, "sleep"): ROTATION.donate_adena(self.config, "adb")
+        points = [call.args[2] for call in tap.call_args_list]; self.assertIn([1145, 355], points); self.assertNotIn([1145, 270], points); self.assertNotIn([998, 548], points); self.assertEqual([750, 590], points[-1])
+    def test_card_draws_buy_three_normal_products(self):
+        with patch.object(ROTATION, "adb_tap") as tap, patch.object(ROTATION, "adb_swipe") as swipe, patch.object(ROTATION.time, "sleep"): ROTATION.buy_daily_card_draws(self.config, "adb")
         points = [call.args[2] for call in tap.call_args_list]
-        self.assertEqual(5, points.count([307, 566])); self.assertNotIn([640, 566], points); self.assertNotIn([973, 566], points)
+        self.assertIn([940, 270], points); self.assertIn([940, 500], points); self.assertIn([795, 270], points)
+        self.assertEqual(3, points.count([750, 523]))
+        self.assertEqual(3, swipe.call_count)
+    def test_craft_box_uses_recorded_single_quantity_flow(self):
+        with patch.object(ROTATION, "adb_tap") as tap, patch.object(ROTATION.time, "sleep"): ROTATION.craft_engraved_box(self.config, "adb")
+        points = [call.args[2] for call in tap.call_args_list]
+        self.assertEqual([[1235, 43], [934, 108], [460, 105], [140, 535], [450, 285], [1148, 657], [640, 634]], points)
 
 if __name__ == "__main__": unittest.main()

@@ -9,8 +9,30 @@
     {"name": "쫄법1", "row_point": [250, 420], "role": "alt"}
   ],
   "task_policy": {
-    "main": ["clan_adena_donation_5", "clan_easy", "clan_normal", "clan_hard", "daily_claw", "daily_craft_high_cloth", "daily_kill_1000"],
-    "alt": ["clan_adena_donation_5", "clan_easy", "clan_hard", "daily_claw", "daily_craft_high_cloth", "daily_kill_1000"]
+    "main": ["daily_card_transform", "daily_card_doll", "daily_card_relic", "daily_claw", "daily_craft_engraved_box"],
+    "alt": ["daily_card_transform", "daily_card_doll", "daily_card_relic", "daily_claw", "daily_craft_engraved_box"]
+  },
+  "card_draws": {
+    "eligible_character_count": 3,
+    "shop_point": [934, 43],
+    "card_tab_point": [365, 105],
+    "list_swipe_left": [[1100, 350], [650, 350], 550],
+    "list_swipe_right": [[420, 350], [720, 350], 500],
+    "normal_transform_point": [940, 270],
+    "normal_doll_point": [940, 500],
+    "normal_relic_point": [795, 270],
+    "purchase_confirm_point": [750, 523],
+    "reveal_all_point": [1060, 647],
+    "result_close_point": [1235, 43]
+  },
+  "craft_engraved_box": {
+    "menu_point": [1235, 43],
+    "craft_point": [934, 108],
+    "other_tab_point": [460, 105],
+    "box_category_point": [140, 535],
+    "item_point": [450, 285],
+    "craft_button_point": [1148, 657],
+    "result_confirm_point": [640, 634]
   },
   "donation": {
     "menu_point": [1235, 43], "clan_point": [933, 255],

@@ -1,29 +1,107 @@
 {
-  "enabled": true,
+  "enabled": false,
   "device": "emulator-5554",
   "state_file": "data/auto-hunt/daily-quest-rotation.json",
+  "quest_mode_marker": "data/auto-hunt/quest-mode.json",
+  "schedule_local_time": "07:00",
+  "schedule_window_minutes": 10,
+  "fatal_retry_attempts": 2,
+  "fatal_retry_delay_seconds": 3,
+  "scheduler_poll_seconds": 15,
+  "scheduler_state_file": "data/auto-hunt/daily-scheduler.json",
+  "scheduled_devices": ["emulator-5554", "emulator-5556"],
   "characters": [
-    {"name": "마검1", "row_point": [250, 120], "role": "main"},
-    {"name": "광전1", "row_point": [250, 225], "role": "alt"},
-    {"name": "암기2", "row_point": [250, 335], "role": "alt"},
-    {"name": "쫄법1", "row_point": [250, 420], "role": "alt"}
+    {"name": "마검1", "row_point": [110, 120], "role": "main"},
+    {"name": "광전1", "row_point": [110, 225], "role": "alt"},
+    {"name": "암기2", "row_point": [110, 335], "role": "alt"},
+    {"name": "쫄법1", "row_point": [110, 420], "role": "alt"}
   ],
+  "device_profiles": {
+    "emulator-5554": {
+      "characters": [
+        {"name": "마검1", "row_point": [110, 120], "role": "main"},
+        {"name": "광전1", "row_point": [110, 225], "role": "alt"},
+        {"name": "암기2", "row_point": [110, 335], "role": "alt"},
+        {"name": "쫄법1", "row_point": [110, 420], "role": "alt"}
+      ]
+    },
+    "emulator-5556": {
+      "characters": [
+        {"name": "암기1", "row_point": [110, 120], "role": "main"},
+        {"name": "쫄법2", "row_point": [110, 225], "role": "alt"},
+        {"name": "총사2", "row_point": [110, 335], "role": "alt"},
+        {"name": "투사1", "row_point": [110, 420], "role": "alt"}
+      ]
+    }
+  },
   "task_policy": {
-    "main": ["daily_card_transform", "daily_card_doll", "daily_card_relic", "daily_claw", "daily_craft_engraved_box"],
-    "alt": ["daily_card_transform", "daily_card_doll", "daily_card_relic", "daily_claw", "daily_craft_engraved_box"]
+    "main": ["daily_mail_all", "clan_adena_donation_5", "daily_card_transform", "daily_card_doll", "daily_card_relic", "daily_claw"],
+    "alt": ["daily_mail_all", "clan_adena_donation_5", "daily_card_transform", "daily_card_doll", "daily_card_relic", "daily_claw"]
+  },
+  "mailbox": {
+    "menu_point": [1235, 43],
+    "mailbox_point": [1082, 324],
+    "receive_all_button_region": [1035, 610, 1245, 700],
+    "minimum_active_button_pixels": 500,
+    "receive_all_point": [1145, 660],
+    "confirm_point": [750, 590],
+    "close_point": [1235, 43]
   },
   "card_draws": {
     "eligible_character_count": 3,
     "shop_point": [934, 43],
     "card_tab_point": [365, 105],
     "list_swipe_left": [[1100, 350], [650, 350], 550],
-    "list_swipe_right": [[420, 350], [720, 350], 500],
-    "normal_transform_point": [940, 270],
-    "normal_doll_point": [940, 500],
-    "normal_relic_point": [795, 270],
+    "list_swipe_right": [[420, 350], [1100, 350], 500],
+    "normalize_right_count": 4,
+    "price_tiers": [
+      {
+        "adena": 50000,
+        "product_points": {
+          "daily_card_transform": [810, 270],
+          "daily_card_doll": [810, 500],
+          "daily_card_relic": [790, 270]
+        }
+      },
+      {
+        "adena": 90000,
+        "product_points": {
+          "daily_card_transform": [1120, 270],
+          "daily_card_doll": [1120, 500],
+          "daily_card_relic": [790, 500]
+        }
+      },
+      {
+        "adena": 180000,
+        "product_points": {
+          "daily_card_transform": [500, 270],
+          "daily_card_doll": [500, 500],
+          "daily_card_relic": [1120, 270]
+        }
+      }
+    ],
+    "modal_references": {
+      "daily_card_transform": "data/daily-quest-reference/card-transform-confirm.png",
+      "daily_card_doll": "data/daily-quest-reference/card-doll-confirm.png",
+      "daily_card_relic": "data/daily-quest-reference/card-relic-confirm.png"
+    },
+    "modal_reference_region": [440, 160, 530, 270],
+    "minimum_modal_similarity": 0.97,
+    "purchase_confirm_region": [640, 495, 855, 550],
+    "minimum_purchase_confirm_blue_pixels": 5000,
+    "result_title_region": [500, 45, 780, 130],
+    "minimum_result_title_orange_pixels": 800,
+    "product_modal_close_point": [870, 111],
     "purchase_confirm_point": [750, 523],
     "reveal_all_point": [1060, 647],
     "result_close_point": [1235, 43]
+  },
+  "safety": {
+    "zone_region": [1070, 285, 1265, 345],
+    "minimum_safe_pixels": 100,
+    "minimum_town_hp_ratio": 0.9,
+    "town_recovery_timeout_seconds": 180,
+    "return_retry_interval_seconds": 5
   },
   "craft_engraved_box": {
     "menu_point": [1235, 43],
@@ -32,19 +110,33 @@
     "box_category_point": [140, 535],
     "item_point": [450, 285],
     "craft_button_point": [1148, 657],
-    "result_confirm_point": [640, 634]
+    "result_confirm_point": [640, 634],
+    "craft_button_region": [1050, 610, 1235, 690],
+    "minimum_craft_button_orange_pixels": 250,
+    "result_wait_seconds": 6,
+    "close_point": [1235, 43]
   },
   "donation": {
     "menu_point": [1235, 43], "clan_point": [933, 255],
     "donation_page_point": [765, 443], "adena_button_point": [307, 566],
     "count": 5, "tap_delay_seconds": 0.8,
-    "remaining_count_region": [1020, 620, 1225, 675]
+    "remaining_count_region": [1000, 610, 1270, 680],
+    "zero_remaining_reference": "data/auto-hunt/alt-validation-live.png",
+    "minimum_zero_remaining_similarity": 0.94,
+    "modal_close_point": [1160, 156],
+    "close_point": [1235, 43]
   },
   "switch": {
     "return_point": [1232, 635], "town_wait_seconds": 5.0,
     "menu_point": [1235, 43], "restart_point": [1233, 480],
     "character_select_confirm_point": [750, 590], "enter_point": [1085, 660],
-    "restart_wait_seconds": 4.0, "selection_wait_seconds": 1.2, "login_wait_seconds": 18.0
+    "restart_wait_seconds": 4.0, "selection_wait_seconds": 1.2, "login_wait_seconds": 18.0,
+    "minimum_selected_row_red_pixels": 500, "selected_row_verify_timeout_seconds": 5,
+    "login_verify_timeout_seconds": 25,
+    "selection_reference": "data/daily-quest-reference/character-select.png",
+    "selection_reference_regions": [[20, 10, 430, 80], [20, 610, 420, 710]],
+    "minimum_selection_screen_similarity": 0.75,
+    "selection_screen_timeout_seconds": 20
   },
   "quest": {
     "icon_point": [1155, 43], "mission_tab_point": [475, 105],
@@ -55,6 +147,39 @@
       "clan_normal": [1145, 270], "clan_hard": [1145, 355]
     },
     "teleport_confirm_point": [750, 590],
+    "hp_region": [88, 41, 319, 58],
+    "auto_point": [998, 548],
+    "auto_region": [960, 500, 1040, 590],
+    "minimum_auto_orange_pixels": 100,
+    "minimum_gameplay_hp_pixels_ratio": 0.05,
+    "gameplay_initial_delay_seconds": 0.4,
+    "gameplay_verify_timeout_seconds": 12,
+    "reward_check_interval_seconds": 20,
+    "task_timeout_seconds": 10800,
+    "minimum_reward_red_pixels": 1200,
+    "progress_stall_seconds": 600,
+    "progress_change_mean_threshold": 2.0,
+    "progress_regions": {
+      "daily_claw": [700, 245, 1045, 310]
+    },
+    "completion_replacements": {
+      "daily_claw": {
+        "reference": "data/daily-quest-reference/mission2-soul-fragment.png",
+        "region": [365, 238, 760, 306],
+        "minimum_foreground_iou": 0.55,
+        "required_confirmations": 2,
+        "confirmation_interval_seconds": 0.6
+      }
+    },
+    "progress_completion": {
+      "daily_claw": {
+        "reference": "data/daily-quest-reference/claw-10-of-10.png",
+        "region": [600, 270, 645, 292],
+        "minimum_similarity": 0.96,
+        "required_confirmations": 2,
+        "confirmation_interval_seconds": 0.5
+      }
+    },
     "reward_button_regions": {
       "daily_claw": [1050, 245, 1238, 310], "daily_kill_1000": [1050, 330, 1238, 395],
       "daily_craft_high_cloth": [1050, 580, 1238, 645], "clan_easy": [1050, 155, 1238, 220],
